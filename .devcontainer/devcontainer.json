@@ -1,0 +1,15 @@
+{
+  "name": "BIS-31 IoT ESP32",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "postCreateCommand": "python -m pip install --user platformio==6.1.19 && ~/.local/bin/pio run",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "platformio.platformio-ide",
+        "Wokwi.wokwi-vscode",
+        "GitHub.copilot",
+        "GitHub.copilot-chat"
+      ]
+    }
+  }
+}
