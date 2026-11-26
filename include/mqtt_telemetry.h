@@ -19,7 +19,6 @@ class MqttTelemetry {
     }
     snprintf(clientId_, sizeof(clientId_), "bis31-%08lX",
              static_cast<unsigned long>(topicHash));
-    socket_.setConnectionTimeout(1000);
     mqtt_.setServer("broker.emqx.io", 1883);
     mqtt_.setSocketTimeout(1);
     WiFi.mode(WIFI_STA);
