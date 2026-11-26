@@ -1,46 +1,42 @@
 {
   "version": 1,
+  "author": "BIS-31",
   "editor": "wokwi",
   "parts": [
     {
       "type": "wokwi-breadboard",
       "id": "bb",
       "left": 0,
-      "top": 0,
-      "attrs": {}
+      "top": 0
     },
     {
       "type": "board-esp32-devkit-c-v4",
       "id": "esp",
       "left": 432.4,
       "top": 1.7,
-      "attrs": {},
       "rotate": 90
     },
     {
-      "type": "wokwi-pir-motion-sensor",
-      "id": "pir",
-      "left": 34,
-      "top": -142,
-      "attrs": {
-        "delayTime": "3",
-        "retrigger": "0"
-      }
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "sensor",
+      "left": 26,
+      "top": -130,
+      "attrs": {}
     },
     {
-      "type": "wokwi-buzzer",
-      "id": "bz",
-      "left": 245,
-      "top": -131,
+      "type": "wokwi-relay-module",
+      "id": "out",
+      "left": 238,
+      "top": -130,
       "attrs": {
-        "volume": "0.4"
+        "transistor": "pnp"
       }
     },
     {
       "type": "wokwi-lcd1602",
-      "id": "lcd",
-      "left": 29,
-      "top": 240,
+      "id": "screen",
+      "left": 30,
+      "top": 225,
       "attrs": {
         "pins": "i2c",
         "i2cAddress": "0x27"
@@ -50,218 +46,111 @@
   "connections": [
     [
       "esp:5V",
-      "bb:39t.b",
-      "",
-      [
-        "$bb"
-      ]
+      "bb:tp.28",
+      "red",
+      []
+    ],
+    [
+      "esp:3V3",
+      "bb:bp.28",
+      "red",
+      []
     ],
     [
       "esp:GND.1",
-      "bb:44t.b",
-      "",
-      [
-        "$bb"
-      ]
-    ],
-    [
-      "esp:25",
-      "bb:49t.b",
-      "",
-      [
-        "$bb"
-      ]
-    ],
-    [
-      "esp:26",
-      "bb:48t.b",
-      "",
-      [
-        "$bb"
-      ]
-    ],
-    [
-      "esp:33",
-      "bb:50t.b",
-      "",
-      [
-        "$bb"
-      ]
-    ],
-    [
-      "esp:32",
-      "bb:51t.b",
-      "",
-      [
-        "$bb"
-      ]
-    ],
-    [
-      "bb:39t.a",
-      "bb:tp.32",
-      "red",
-      [
-        "v-26"
-      ]
-    ],
-    [
-      "bb:44t.a",
-      "bb:tn.36",
+      "bb:tn.30",
       "black",
-      [
-        "v-18"
-      ]
-    ],
-    [
-      "pir:VCC",
-      "bb:tp.3",
-      "red",
-      [
-        "v20",
-        "h-22"
-      ]
-    ],
-    [
-      "pir:GND",
-      "bb:tn.8",
-      "black",
-      [
-        "v25",
-        "h16"
-      ]
-    ],
-    [
-      "pir:OUT",
-      "bb:13t.c",
-      "green",
-      [
-        "v19",
-        "h9"
-      ]
-    ],
-    [
-      "bb:13t.e",
-      "bb:49t.a",
-      "green",
-      [
-        "v13",
-        "h225",
-        "v-121",
-        "h0"
-      ]
-    ],
-    [
-      "bz:1",
-      "bb:tn.18",
-      "black",
-      [
-        "v18",
-        "h-35"
-      ]
-    ],
-    [
-      "bz:2",
-      "bb:28t.c",
-      "purple",
-      [
-        "v25",
-        "h16"
-      ]
-    ],
-    [
-      "bb:28t.e",
-      "bb:48t.a",
-      "purple",
-      [
-        "v23",
-        "h104",
-        "v-110",
-        "h0"
-      ]
-    ],
-    [
-      "bb:tp.48",
-      "bb:bp.48",
-      "red",
-      [
-        "v-18",
-        "h65",
-        "v228",
-        "h-65"
-      ]
+      []
     ],
     [
       "bb:tn.49",
       "bb:bn.49",
       "black",
-      [
-        "v-12",
-        "h48",
-        "v218",
-        "h-48"
-      ]
+      []
     ],
     [
-      "lcd:VCC",
-      "bb:bp.3",
+      "sensor:VCC",
+      "bb:bp.4",
       "red",
-      [
-        "h-32",
-        "v-45",
-        "h0"
-      ]
+      []
     ],
     [
-      "lcd:GND",
-      "bb:bn.7",
+      "sensor:GND",
+      "bb:tn.6",
       "black",
-      [
-        "h-20",
-        "v-34",
-        "h0"
-      ]
+      []
     ],
     [
-      "lcd:SDA",
-      "bb:24b.g",
+      "esp:34",
+      "bb:3b.g",
+      "green",
+      []
+    ],
+    [
+      "sensor:OUT",
+      "bb:3b.i",
+      "green",
+      []
+    ],
+    [
+      "esp:26",
+      "bb:5b.g",
+      "purple",
+      []
+    ],
+    [
+      "out:IN",
+      "bb:5b.i",
+      "purple",
+      []
+    ],
+    [
+      "out:VCC",
+      "bb:tp.4",
+      "red",
+      []
+    ],
+    [
+      "out:GND",
+      "bb:tn.6",
+      "black",
+      []
+    ],
+    [
+      "esp:33",
+      "bb:7b.g",
       "blue",
-      [
-        "h-17",
-        "v-65",
-        "h0"
-      ]
+      []
     ],
     [
-      "lcd:SCL",
-      "bb:28b.g",
-      "orange",
-      [
-        "h-12",
-        "v-78",
-        "h0"
-      ]
-    ],
-    [
-      "bb:24b.i",
-      "bb:50t.a",
+      "screen:SDA",
+      "bb:7b.i",
       "blue",
-      [
-        "v-55",
-        "h166",
-        "v-169",
-        "h0"
-      ]
+      []
     ],
     [
-      "bb:28b.j",
-      "bb:51t.a",
+      "esp:32",
+      "bb:9b.g",
       "orange",
-      [
-        "v-63",
-        "h140",
-        "v-153",
-        "h0"
-      ]
+      []
+    ],
+    [
+      "screen:SCL",
+      "bb:9b.i",
+      "orange",
+      []
+    ],
+    [
+      "screen:VCC",
+      "bb:tp.4",
+      "red",
+      []
+    ],
+    [
+      "screen:GND",
+      "bb:tn.6",
+      "black",
+      []
     ],
     [
       "esp:TX",
