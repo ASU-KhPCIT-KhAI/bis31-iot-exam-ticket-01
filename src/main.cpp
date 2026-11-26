@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <Wire.h>
-#include "lcd1602.h"
+#include <LiquidCrystal_I2C.h>
 #include "mqtt_telemetry.h"
 
 constexpr uint8_t PIN_PIR = 25;
@@ -12,22 +12,23 @@ constexpr unsigned long BEEP_MS = 180;
 constexpr bool ENABLE_MQTT = false;
 constexpr char MQTT_TOPIC[] = "";  // Enter the individual topic from the examiner.
 
-Lcd1602 lcd;
+LiquidCrystal_I2C lcd(0x27, 16, 2);
 MqttTelemetry telemetry;
 bool previousMotion = false;
 unsigned long motionCount = 0;
 
 void showMotion(bool motion) {
-  lcd.line(0, motion ? "MOTION: YES" : "MOTION: NO");
-  lcd.line(1, "");
+  lcd.setCursor(0, 0);
+  lcd.print(motion ? "MOTION: YES     " : "MOTION: NO      ");
 }
 
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_PIR, INPUT);
   pinMode(PIN_BUZZER, OUTPUT);
-  Wire.begin(PIN_SDA, PIN_SCL);
-  lcd.begin();
+  Wire.setPins(PIN_SDA, PIN_SCL);
+  lcd.init();
+  lcd.backlight();
   showMotion(false);
 
   if (ENABLE_MQTT) {
