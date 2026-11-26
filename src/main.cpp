@@ -1,56 +1,92 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <time.h>
+#include <DHT.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
-#include "mqtt_telemetry.h"
+#include <SPI.h>
+#include <SD.h>
 
-constexpr uint8_t PIN_PIR = 25;
-constexpr uint8_t PIN_BUZZER = 26;
-constexpr uint8_t PIN_SDA = 33;
-constexpr uint8_t PIN_SCL = 32;
-constexpr unsigned long BEEP_MS = 180;
+bool remotePermit = true;
+#include "network_task.h"
+LiquidCrystal_I2C screen(0x27, 16, 2);
+DHT dht(25, DHT22);
+constexpr unsigned long SAMPLE_MS = 2200;
+constexpr float THRESHOLD = 27;
+bool cardReady = false;
 
-constexpr bool ENABLE_MQTT = false;
-constexpr char MQTT_TOPIC[] = "";  // Enter the individual topic from the examiner.
+void showLine(uint8_t row, const char* text) {
+  char line[17];
+  snprintf(line, sizeof(line), "%-16.16s", text);
+  screen.setCursor(0, row);
+  screen.print(line);
+}
+void logSample(float value) {
+  if (!cardReady || !isfinite(value)) return;
+  File journal = SD.open("/samples.csv", FILE_APPEND);
+  if (!journal) return;
+  journal.printf("%.1f\n", value);
+  journal.close();
+  Serial.printf("SD /samples.csv: %.1f\n", value);
+}
 
-LiquidCrystal_I2C lcd(0x27, 16, 2);
-MqttTelemetry telemetry;
-bool previousMotion = false;
-unsigned long motionCount = 0;
+float readSensor() {
+  return dht.readTemperature();
+}
 
-void showMotion(bool motion) {
-  lcd.setCursor(0, 0);
-  lcd.print(motion ? "MOTION: YES     " : "MOTION: NO      ");
+void driveOutput(bool active, bool previous) {
+  digitalWrite(26, active ? LOW : HIGH);
+}
+
+void showReading(float value, bool active) {
+  char text[25];
+  if (!isfinite(value)) {
+    showLine(0, "SENSOR ERROR");
+  } else {
+    snprintf(text, sizeof(text), "TEMP: %.1f C", value);
+    showLine(0, text);
+  }
+  showLine(1, active ? "OUT: ON" : "OUT: OFF");
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(PIN_PIR, INPUT);
-  pinMode(PIN_BUZZER, OUTPUT);
-  Wire.setPins(PIN_SDA, PIN_SCL);
-  lcd.init();
-  lcd.backlight();
-  showMotion(false);
-
-  if (ENABLE_MQTT) {
-    telemetry.begin(MQTT_TOPIC);
+  dht.begin();
+  pinMode(26, OUTPUT);
+  digitalWrite(26, HIGH);
+  Wire.setPins(33, 32);
+  screen.init();
+  screen.backlight();
+  SPI.begin(18, 19, 23);
+  cardReady = SD.begin(5);
+  Serial.printf("SD: %s\n", cardReady ? "ready" : "failed");
+  showLine(0, "Waiting...");
+  networkSetup();
+  if (ENABLE_NETWORK_TASK) {
+    WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
+    WiFi.begin("Wokwi-GUEST", "", 6);
   }
 }
 
 void loop() {
-  const bool motion = digitalRead(PIN_PIR) == HIGH;
-  if (motion != previousMotion) {
-    if (motion) {
-      ++motionCount;
-      tone(PIN_BUZZER, 1800, BEEP_MS);
-    }
-
-    showMotion(motion);
-    Serial.printf("motion=%d, count=%lu\n", motion ? 1 : 0, motionCount);
-    previousMotion = motion;
+  static unsigned long lastSample = 0;
+  static unsigned long eventCount = 0;
+  static bool previousActive = false;
+  static float value = NAN;
+  const unsigned long now = millis();
+  if (now - lastSample >= SAMPLE_MS) {
+    lastSample = now;
+    value = readSensor();
+    const bool active = isfinite(value) && (value >= THRESHOLD) && remotePermit;
+    if (active && !previousActive) ++eventCount;
+    driveOutput(active, previousActive);
+    previousActive = active;
+    showReading(value, active);
+  logSample(value);
   }
-
-  if (ENABLE_MQTT) {
-    telemetry.tick(motionCount);
-  }
-  delay(20);
+  const bool active = previousActive;
+  const int angle = 0;
+  networkTick(networkValue(value, eventCount, active, angle), now);
+  delay(5);
 }
